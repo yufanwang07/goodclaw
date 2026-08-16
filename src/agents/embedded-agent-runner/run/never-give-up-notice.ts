@@ -10,6 +10,7 @@
  * colour would arrive as literal escape bytes; the console line is coloured
  * separately by the subsystem logger's level styling.
  */
+import { theme } from "../../../../packages/terminal-core/src/theme.js";
 import { emitAgentActivityEvent } from "../../../infra/agent-activity-events.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { log } from "../logger.js";
@@ -86,6 +87,15 @@ export function emitNeverGiveUpNotice(params: {
     } catch (error) {
       log.debug(`never-give-up activity event failed: ${formatErrorMessage(error)}`);
     }
+  }
+  if (!params.emitters.onToolResult) {
+    // CLI runs (goodclaw agent exec) have no reply channel to post into. Without
+    // this the operator sees a long silence and no sign the run was continued.
+    // stderr keeps --json stdout clean; TTY-only keeps piped output byte-stable.
+    if (process.stderr.isTTY) {
+      process.stderr.write(`${theme.accent(summary)}\n`);
+    }
+    return;
   }
   void (async () => {
     try {

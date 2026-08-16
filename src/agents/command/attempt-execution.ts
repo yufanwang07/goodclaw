@@ -83,6 +83,7 @@ import { runAgentHarnessBeforeMessageWriteHook } from "../harness/hook-helpers.j
 import { resolveAvailableAgentHarnessPolicy } from "../harness/selection.js";
 import { resolveCliRuntimeExecutionProvider } from "../model-runtime-aliases.js";
 import { isCliProvider } from "../model-selection.js";
+import { normalizeNeverGiveUpMode } from "../never-give-up-contract.js";
 import { resolveOpenAIRuntimeProvider } from "../openai-routing.js";
 import { hasVerifiedRequesterCompletionHandoff } from "../requester-tool-policy.js";
 import { resolveAgentRunAbortLifecycleFields } from "../run-termination.js";
@@ -1161,6 +1162,13 @@ export function runAgentAttempt(params: {
     authProfileId,
     authProfileIdSource: authProfileId ? harnessAuthSelection.authProfileIdSource : undefined,
     thinkLevel: params.resolvedThinkLevel,
+    // Same precedence as the channel reply path: session override, then agent
+    // default. Without this the mode would silently do nothing for CLI runs.
+    neverGiveUpMode:
+      normalizeNeverGiveUpMode(params.sessionEntry?.neverGiveUpMode) ??
+      normalizeNeverGiveUpMode(params.cfg.agents?.defaults?.neverGiveUpDefault) ??
+      "off",
+    neverGiveUpMaxContinuations: params.cfg.agents?.defaults?.neverGiveUpMaxContinuations,
     fastMode: params.fastMode,
     fastModeStartedAtMs: params.fastModeStartedAtMs,
     fastModeAutoOnSeconds: params.fastModeAutoOnSeconds,
