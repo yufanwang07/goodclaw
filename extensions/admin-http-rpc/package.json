@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/admin-http-rpc",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw admin HTTP RPC endpoint",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

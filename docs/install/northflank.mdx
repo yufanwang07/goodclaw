@@ -1,0 +1,48 @@
+---
+summary: "Deploy GoodClaw on Northflank with one-click template"
+read_when:
+  - Deploying GoodClaw to Northflank
+  - You want a one-click cloud deploy with browser-based Control UI
+title: "Northflank"
+---
+
+Deploy GoodClaw on Northflank with a one-click template and access it through the web Control UI. This is the easiest "no terminal on the server" path: Northflank runs the gateway for you.
+
+## How to get started
+
+1. Click [Deploy GoodClaw](https://northflank.com/stacks/deploy-goodclaw) to open the template.
+2. Create an [account on Northflank](https://app.northflank.com/signup) if you don't already have one.
+3. Click **Deploy GoodClaw now**.
+4. Set these required environment variables:
+   - `GOODCLAW_GATEWAY_TOKEN` (use a strong random value)
+   - `GOODCLAW_STATE_DIR=/data/.goodclaw`
+   - `GOODCLAW_WORKSPACE_DIR=/data/workspace`
+5. Click **Deploy stack** to build and run the GoodClaw template.
+6. Wait for the deployment to complete, then click **View resources**.
+7. Open the GoodClaw service.
+8. Open the public GoodClaw URL at `/goodclaw` and connect using the configured shared secret. This template uses `GOODCLAW_GATEWAY_TOKEN` by default; if you replace it with password auth, use that password instead.
+
+From the Northflank shell, run the read-only deployment preflight:
+
+```bash
+goodclaw doctor --json
+```
+
+## What you get
+
+- Hosted GoodClaw Gateway + Control UI
+- Persistent storage via a Northflank Volume (`/data`) so `goodclaw.json`, per-agent `auth-profiles.json`, channel/provider state, sessions, and workspace survive redeploys
+
+## Connect a channel
+
+Use the Control UI at `/goodclaw`, or run `goodclaw onboard` via SSH for channel setup instructions:
+
+- [Telegram](/channels/telegram) (fastest, just a bot token)
+- [Discord](/channels/discord)
+- [All channels](/channels)
+
+## Next steps
+
+- Set up messaging channels: [Channels](/channels)
+- Configure the gateway: [Gateway configuration](/gateway/configuration)
+- Keep GoodClaw up to date: [Updating](/install/updating)

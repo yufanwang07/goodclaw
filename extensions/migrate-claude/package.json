@@ -1,0 +1,24 @@
+{
+  "name": "@goodclaw/migrate-claude",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "Claude to GoodClaw migration provider",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*",
+    "goodclaw": "workspace:*"
+  },
+  "peerDependencies": {
+    "goodclaw": ">=2026.8.1"
+  },
+  "peerDependenciesMeta": {
+    "goodclaw": {
+      "optional": true
+    }
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

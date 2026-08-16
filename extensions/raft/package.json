@@ -1,0 +1,74 @@
+{
+  "name": "@goodclaw/raft",
+  "version": "2026.8.1",
+  "description": "GoodClaw Raft channel plugin for Raft CLI wake bridges.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openclaw/openclaw"
+  },
+  "type": "module",
+  "dependencies": {
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*",
+    "goodclaw": "workspace:*"
+  },
+  "peerDependencies": {
+    "goodclaw": ">=2026.8.1"
+  },
+  "peerDependenciesMeta": {
+    "goodclaw": {
+      "optional": true
+    }
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "setupEntry": "./setup-entry.ts",
+    "install": {
+      "npmSpec": "@goodclaw/raft",
+      "defaultChoice": "npm",
+      "minHostVersion": ">=2026.6.8"
+    },
+    "compat": {
+      "pluginApi": ">=2026.8.1"
+    },
+    "build": {
+      "goodclawVersion": "2026.8.1"
+    },
+    "channel": {
+      "id": "raft",
+      "configuredState": {
+        "env": {
+          "anyOf": [
+            "RAFT_PROFILE"
+          ]
+        }
+      },
+      "label": "Raft",
+      "selectionLabel": "Raft (CLI wake bridge)",
+      "docsPath": "/channels/raft",
+      "docsLabel": "raft",
+      "blurb": "Raft CLI wake bridge for human and agent collaboration.",
+      "order": 72,
+      "setup": {
+        "fields": [
+          {
+            "key": "profile",
+            "kind": "string",
+            "cli": {
+              "flags": "--profile <profile>",
+              "description": "Raft CLI profile"
+            }
+          }
+        ]
+      }
+    },
+    "release": {
+      "publishToClawHub": true,
+      "publishToNpm": true
+    }
+  }
+}

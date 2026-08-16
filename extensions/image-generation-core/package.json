@@ -1,0 +1,10 @@
+{
+  "name": "@goodclaw/image-generation-core",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw image generation runtime package",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  }
+}

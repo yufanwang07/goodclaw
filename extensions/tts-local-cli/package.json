@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/tts-local-cli",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw local CLI TTS plugin",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

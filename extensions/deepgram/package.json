@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/deepgram-provider",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw Deepgram media-understanding provider",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

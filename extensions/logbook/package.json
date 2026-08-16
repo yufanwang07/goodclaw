@@ -1,0 +1,24 @@
+{
+  "name": "@goodclaw/logbook",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw automatic work journal plugin",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*",
+    "goodclaw": "workspace:*"
+  },
+  "peerDependencies": {
+    "goodclaw": ">=2026.8.1"
+  },
+  "peerDependenciesMeta": {
+    "goodclaw": {
+      "optional": true
+    }
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

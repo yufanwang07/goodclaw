@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/crabbox-provider",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw cloud worker provider backed by the Crabbox CLI",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/copilot-proxy",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw Copilot Proxy provider plugin",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

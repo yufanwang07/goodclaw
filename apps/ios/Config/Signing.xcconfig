@@ -1,0 +1,33 @@
+// Shared iOS signing defaults for local development + CI.
+#include "../build/Version.xcconfig"
+
+GOODCLAW_IOS_DEFAULT_TEAM = FWJYW4S8P8
+GOODCLAW_IOS_SELECTED_TEAM = $(GOODCLAW_IOS_DEFAULT_TEAM)
+GOODCLAW_DEVELOPMENT_TEAM = $(GOODCLAW_IOS_SELECTED_TEAM)
+GOODCLAW_CODE_SIGN_STYLE = Automatic
+GOODCLAW_CODE_SIGN_IDENTITY = Apple Development
+GOODCLAW_CODE_SIGN_ENTITLEMENTS = Sources/GoodClaw.entitlements
+GOODCLAW_APP_BUNDLE_ID = ai.goodclawfoundation.app
+GOODCLAW_APP_GROUP_ID = group.ai.goodclawfoundation.app.shared
+GOODCLAW_WATCH_APP_BUNDLE_ID = ai.goodclawfoundation.app.watchkitapp
+GOODCLAW_ACTIVITY_WIDGET_BUNDLE_ID = ai.goodclawfoundation.app.activitywidget
+GOODCLAW_ACTIVITY_WIDGET_PROFILE =
+GOODCLAW_WATCH_APP_PROFILE =
+
+// Local contributors can override this by running scripts/ios-configure-signing.sh.
+// Keep include after defaults: xcconfig is evaluated top-to-bottom.
+#include? "../.local-signing.xcconfig"
+#include? "../LocalSigning.xcconfig"
+
+// Debug products install alongside release products and keep their app-group data separate.
+GOODCLAW_DEBUG_APP_BUNDLE_ID = $(GOODCLAW_APP_BUNDLE_ID).debug
+GOODCLAW_DEBUG_ACTIVITY_WIDGET_BUNDLE_ID = $(GOODCLAW_DEBUG_APP_BUNDLE_ID).activitywidget
+GOODCLAW_DEBUG_WATCH_APP_BUNDLE_ID = $(GOODCLAW_DEBUG_APP_BUNDLE_ID).watchkitapp
+GOODCLAW_DEBUG_APP_GROUP_ID = $(GOODCLAW_APP_GROUP_ID).debug
+
+CODE_SIGN_STYLE = $(GOODCLAW_CODE_SIGN_STYLE)
+CODE_SIGN_IDENTITY = $(GOODCLAW_CODE_SIGN_IDENTITY)
+DEVELOPMENT_TEAM = $(GOODCLAW_DEVELOPMENT_TEAM)
+
+// Let Xcode manage provisioning for the selected local team unless a local override pins one.
+PROVISIONING_PROFILE_SPECIFIER =

@@ -1,0 +1,44 @@
+{
+  "name": "@goodclaw/pixverse-provider",
+  "version": "2026.8.1",
+  "description": "GoodClaw PixVerse video generation provider plugin.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openclaw/openclaw"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*",
+    "goodclaw": "workspace:*"
+  },
+  "peerDependencies": {
+    "goodclaw": ">=2026.8.1"
+  },
+  "peerDependenciesMeta": {
+    "goodclaw": {
+      "optional": true
+    }
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "install": {
+      "clawhubSpec": "clawhub:@goodclaw/pixverse-provider",
+      "npmSpec": "@goodclaw/pixverse-provider",
+      "defaultChoice": "npm",
+      "minHostVersion": ">=2026.5.26"
+    },
+    "compat": {
+      "pluginApi": ">=2026.8.1"
+    },
+    "build": {
+      "goodclawVersion": "2026.8.1",
+      "bundledDist": false
+    },
+    "release": {
+      "publishToClawHub": true,
+      "publishToNpm": true
+    }
+  }
+}

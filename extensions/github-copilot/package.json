@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/github-copilot-provider",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw GitHub Copilot provider plugin",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

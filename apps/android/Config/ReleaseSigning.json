@@ -1,0 +1,15 @@
+{
+  "signingRepo": "git@github.com:goodclaw/apps-signing.git",
+  "signingBranch": "main",
+  "assetPath": "android/goodclaw",
+  "uploadKeystoreEncryptedFile": "upload-keystore.jks.enc",
+  "gradlePropertiesEncryptedFile": "gradle.properties.enc",
+  "apkCertificateSha256": "80dbc62315ea216dd6e8a7060735a866ddc464a48ed50fef29ff0550468b9a63",
+  "materializedRoot": "apps/android/build/release-signing",
+  "gradlePropertyNames": [
+    "GOODCLAW_ANDROID_STORE_FILE",
+    "GOODCLAW_ANDROID_STORE_PASSWORD",
+    "GOODCLAW_ANDROID_KEY_ALIAS",
+    "GOODCLAW_ANDROID_KEY_PASSWORD"
+  ]
+}

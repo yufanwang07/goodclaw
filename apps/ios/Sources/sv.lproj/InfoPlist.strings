@@ -1,0 +1,30 @@
+/* GoodClaw source: "GoodClaw uses your calendars to show events and scheduling context when you enable calendar access." */
+"NSCalendarsFullAccessUsageDescription" = "GoodClaw använder dina kalendrar för att visa händelser och schemaläggningssammanhang när du aktiverar kalenderåtkomst.";
+/* GoodClaw source: "GoodClaw uses your calendars to show events and scheduling context when you enable calendar access." */
+"NSCalendarsUsageDescription" = "GoodClaw använder dina kalendrar för att visa händelser och schemaläggningssammanhang när du aktiverar kalenderåtkomst.";
+/* GoodClaw source: "GoodClaw uses your calendars to add events when you enable calendar access." */
+"NSCalendarsWriteOnlyAccessUsageDescription" = "GoodClaw använder dina kalendrar för att lägga till händelser när du aktiverar kalenderåtkomst.";
+/* GoodClaw source: "GoodClaw uses the camera when you scan a Gateway setup QR code or ask your paired Gateway or assistant to capture a photo or short video from this iPhone, for example to connect to your Gateway or show your assistant a document, device screen, or workspace." */
+"NSCameraUsageDescription" = "GoodClaw använder kameran när du skannar en QR-kod för Gateway-konfiguration eller ber din parkopplade Gateway eller assistent att ta ett foto eller en kort video från denna iPhone, till exempel för att ansluta till din Gateway eller visa din assistent ett dokument, en enhetsskärm eller en arbetsyta.";
+/* GoodClaw source: "GoodClaw uses your contacts so you can search and reference people while using the assistant." */
+"NSContactsUsageDescription" = "GoodClaw använder dina kontakter så att du kan söka efter och referera till personer när du använder assistenten.";
+/* GoodClaw source: "GoodClaw discovers and connects to your GoodClaw gateway on the local network." */
+"NSLocalNetworkUsageDescription" = "GoodClaw hittar och ansluter till din GoodClaw-gateway i det lokala nätverket.";
+/* GoodClaw source: "GoodClaw can share your location in the background when you enable Always." */
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "GoodClaw kan dela din plats i bakgrunden när du aktiverar Alltid.";
+/* GoodClaw source: "GoodClaw uses your location when you allow location sharing." */
+"NSLocationWhenInUseUsageDescription" = "GoodClaw använder din plats när du tillåter platsdelning.";
+/* GoodClaw source: "GoodClaw uses the microphone for realtime chat, voice wake, push-to-talk, and voice notes." */
+"NSMicrophoneUsageDescription" = "GoodClaw använder mikrofonen för realtidschatt, röstväckning, tryck-och-tala och röstanteckningar.";
+/* GoodClaw source: "GoodClaw may use motion data to support device-aware interactions and automations." */
+"NSMotionUsageDescription" = "GoodClaw kan använda rörelsedata för att stödja enhetsmedvetna interaktioner och automatiseringar.";
+/* GoodClaw source: "GoodClaw reads your steps, sleep, resting heart rate, and workouts from the Apple Health app to create summaries you request and send them through your Gateway to your configured AI provider." */
+"NSHealthShareUsageDescription" = "GoodClaw läser dina steg, din sömn, din vilopuls och dina träningspass från appen Apple Hälsa för att skapa sammanfattningar som du begär och skicka dem via din Gateway till din konfigurerade AI-leverantör.";
+/* GoodClaw source: "GoodClaw does not write to the Apple Health app. It uses read-only data to create summaries you request and send them through your Gateway to your configured AI provider." */
+"NSHealthUpdateUsageDescription" = "GoodClaw skriver inte till appen Apple Hälsa. Skrivskyddade data används för att skapa sammanfattningar som du begär och skicka dem via din Gateway till din konfigurerade AI-leverantör.";
+/* GoodClaw source: "GoodClaw lets your assistant read photos you allow and lets you choose photos to share." */
+"NSPhotoLibraryUsageDescription" = "GoodClaw låter din assistent läsa foton du tillåter och låter dig välja foton att dela.";
+/* GoodClaw source: "GoodClaw uses your reminders to list, add, and complete tasks when you enable reminders access." */
+"NSRemindersFullAccessUsageDescription" = "GoodClaw använder dina påminnelser för att lista, lägga till och slutföra uppgifter när du aktiverar åtkomst till påminnelser.";
+/* GoodClaw source: "GoodClaw uses on-device speech recognition for talk mode and voice wake." */
+"NSSpeechRecognitionUsageDescription" = "GoodClaw använder taligenkänning på enheten för talläge och röstaktivering.";

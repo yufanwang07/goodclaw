@@ -1,0 +1,34 @@
+// Default signing values for shared/repo builds.
+// Auto-selected local team overrides live in .local-signing.xcconfig (git-ignored).
+// Manual local overrides can go in LocalSigning.xcconfig (git-ignored).
+
+#include "build/Version.xcconfig"
+
+GOODCLAW_CODE_SIGN_STYLE = Manual
+GOODCLAW_CODE_SIGN_IDENTITY = Apple Development
+GOODCLAW_CODE_SIGN_ENTITLEMENTS = Sources/GoodClaw.entitlements
+GOODCLAW_DEVELOPMENT_TEAM = FWJYW4S8P8
+
+GOODCLAW_APP_BUNDLE_ID = ai.goodclawfoundation.app
+GOODCLAW_SHARE_BUNDLE_ID = ai.goodclawfoundation.app.share
+GOODCLAW_APP_GROUP_ID = group.ai.goodclawfoundation.app.shared
+GOODCLAW_WATCH_APP_BUNDLE_ID = ai.goodclawfoundation.app.watchkitapp
+GOODCLAW_ACTIVITY_WIDGET_BUNDLE_ID = ai.goodclawfoundation.app.activitywidget
+GOODCLAW_APNS_ENTITLEMENT_ENVIRONMENT = development
+
+GOODCLAW_APP_PROFILE = ai.goodclawfoundation.app Development
+GOODCLAW_SHARE_PROFILE = ai.goodclawfoundation.app.share Development
+GOODCLAW_ACTIVITY_WIDGET_PROFILE =
+GOODCLAW_WATCH_APP_PROFILE =
+
+// Keep local includes after defaults: xcconfig is evaluated top-to-bottom,
+// so later assignments in local files override the defaults above.
+#include? ".local-signing.xcconfig"
+#include? "LocalSigning.xcconfig"
+
+// Debug products install alongside release products and keep their app-group data separate.
+GOODCLAW_DEBUG_APP_BUNDLE_ID = $(GOODCLAW_APP_BUNDLE_ID).debug
+GOODCLAW_DEBUG_SHARE_BUNDLE_ID = $(GOODCLAW_DEBUG_APP_BUNDLE_ID).share
+GOODCLAW_DEBUG_ACTIVITY_WIDGET_BUNDLE_ID = $(GOODCLAW_DEBUG_APP_BUNDLE_ID).activitywidget
+GOODCLAW_DEBUG_WATCH_APP_BUNDLE_ID = $(GOODCLAW_DEBUG_APP_BUNDLE_ID).watchkitapp
+GOODCLAW_DEBUG_APP_GROUP_ID = $(GOODCLAW_APP_GROUP_ID).debug

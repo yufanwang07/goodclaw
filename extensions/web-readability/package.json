@@ -1,0 +1,19 @@
+{
+  "name": "@goodclaw/web-readability-plugin",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw local Readability web extraction plugin",
+  "type": "module",
+  "dependencies": {
+    "@mozilla/readability": "0.6.0",
+    "linkedom": "0.18.13"
+  },
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

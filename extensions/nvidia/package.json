@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/nvidia-provider",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw NVIDIA provider plugin",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

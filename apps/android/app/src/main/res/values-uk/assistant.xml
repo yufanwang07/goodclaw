@@ -1,0 +1,7 @@
+<resources>
+    <string-array name="ask_goodclaw_query_patterns">
+        <item>"запитати GoodClaw %1$s"</item>
+        <item>"сказати GoodClaw %1$s"</item>
+        <item>"відкрити GoodClaw і запитати %1$s"</item>
+    </string-array>
+</resources>

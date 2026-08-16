@@ -1,0 +1,279 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "allowSyntheticDefaultImports": true,
+    "declaration": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "noEmitOnError": true,
+    "noUncheckedSideEffectImports": true,
+    "outDir": "dist",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2023",
+    "types": ["node"],
+    "useDefineForClassFields": false,
+    "verbatimModuleSyntax": true,
+    "paths": {
+      "goodclaw/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
+      "@goodclaw/ai": ["./packages/ai/src/index.ts"],
+      "@goodclaw/ai/diagnostics": ["./packages/ai/src/utils/diagnostics.ts"],
+      "@goodclaw/ai/event-stream": ["./packages/ai/src/utils/event-stream.ts"],
+      "@goodclaw/ai/providers": ["./packages/ai/src/providers.ts"],
+      "@goodclaw/ai/transports": ["./packages/ai/src/transports.ts"],
+      "@goodclaw/ai/types": ["./packages/ai/src/types.ts"],
+      "@goodclaw/ai/validation": ["./packages/ai/src/validation.ts"],
+      "@goodclaw/ai/internal/anthropic": ["./packages/ai/src/internal/anthropic.ts"],
+      "@goodclaw/ai/internal/openai": ["./packages/ai/src/internal/openai.ts"],
+      "@goodclaw/ai/internal/openai-responses-payload-policy": [
+        "./packages/ai/src/internal/openai-responses-payload-policy.ts"
+      ],
+      "@goodclaw/ai/internal/retry-after": ["./packages/ai/src/internal/retry-after.ts"],
+      "@goodclaw/ai/internal/runtime": ["./packages/ai/src/internal/runtime.ts"],
+      "@goodclaw/ai/internal/shared": ["./packages/ai/src/internal/shared.ts"],
+      "@goodclaw/agent-core": ["./packages/agent-core/src/index.ts"],
+      "@goodclaw/agent-core/*": ["./packages/agent-core/src/*"],
+      "@goodclaw/llm-core": ["./packages/llm-core/src/index.ts"],
+      "@goodclaw/llm-core/diagnostics": ["./packages/llm-core/src/utils/diagnostics.ts"],
+      "@goodclaw/llm-core/event-stream": ["./packages/llm-core/src/utils/event-stream.ts"],
+      "@goodclaw/llm-core/validation": ["./packages/llm-core/src/validation.ts"],
+      "@goodclaw/llm-core/*": ["./packages/llm-core/src/*"],
+      "@goodclaw/model-catalog-core": ["./packages/model-catalog-core/src/index.ts"],
+      "@goodclaw/model-catalog-core/configured-model-refs": [
+        "./packages/model-catalog-core/src/configured-model-refs.ts"
+      ],
+      "@goodclaw/model-catalog-core/model-catalog-normalize": [
+        "./packages/model-catalog-core/src/model-catalog-normalize.ts"
+      ],
+      "@goodclaw/model-catalog-core/model-catalog-refs": [
+        "./packages/model-catalog-core/src/model-catalog-refs.ts"
+      ],
+      "@goodclaw/model-catalog-core/model-catalog-types": [
+        "./packages/model-catalog-core/src/model-catalog-types.ts"
+      ],
+      "@goodclaw/model-catalog-core/provider-id": [
+        "./packages/model-catalog-core/src/provider-id.ts"
+      ],
+      "@goodclaw/model-catalog-core/provider-model-id-normalization": [
+        "./packages/model-catalog-core/src/provider-model-id-normalization.ts"
+      ],
+      "@goodclaw/model-catalog-core/provider-model-id-normalize": [
+        "./packages/model-catalog-core/src/provider-model-id-normalize.ts"
+      ],
+      "@goodclaw/model-catalog-core/*": ["./packages/model-catalog-core/src/*"],
+      "@goodclaw/gateway-client": ["./packages/gateway-client/src/index.ts"],
+      "@goodclaw/gateway-client/browser": ["./packages/gateway-client/src/browser.ts"],
+      "@goodclaw/gateway-client/scope-upgrade": [
+        "./packages/gateway-client/src/scope-upgrade.ts"
+      ],
+      "@goodclaw/gateway-client/websocket-data": [
+        "./packages/gateway-client/src/websocket-data.ts"
+      ],
+      "@goodclaw/gateway-client/*": ["./packages/gateway-client/src/*"],
+      "@goodclaw/gateway-protocol": ["./packages/gateway-protocol/src/index.ts"],
+      "@goodclaw/gateway-protocol/client-info": [
+        "./packages/gateway-protocol/src/client-info.ts"
+      ],
+      "@goodclaw/gateway-protocol/connect-error-details": [
+        "./packages/gateway-protocol/src/connect-error-details.ts"
+      ],
+      "@goodclaw/gateway-protocol/gateway-error-details": [
+        "./packages/gateway-protocol/src/gateway-error-details.ts"
+      ],
+      "@goodclaw/gateway-protocol/frame-guards": [
+        "./packages/gateway-protocol/src/frame-guards.ts"
+      ],
+      "@goodclaw/gateway-protocol/schema": ["./packages/gateway-protocol/src/schema.ts"],
+      "@goodclaw/gateway-protocol/startup-unavailable": [
+        "./packages/gateway-protocol/src/startup-unavailable.ts"
+      ],
+      "@goodclaw/gateway-protocol/version": ["./packages/gateway-protocol/src/version.ts"],
+      "@goodclaw/gateway-protocol/*": ["./packages/gateway-protocol/src/*"],
+      "@goodclaw/media-generation-core": ["./packages/media-generation-core/src/index.ts"],
+      "@goodclaw/media-generation-core/capability-model-ref": [
+        "./packages/media-generation-core/src/capability-model-ref.ts"
+      ],
+      "@goodclaw/media-generation-core/catalog": [
+        "./packages/media-generation-core/src/catalog.ts"
+      ],
+      "@goodclaw/media-generation-core/model-ref": [
+        "./packages/media-generation-core/src/model-ref.ts"
+      ],
+      "@goodclaw/media-generation-core/normalization": [
+        "./packages/media-generation-core/src/normalization.ts"
+      ],
+      "@goodclaw/media-generation-core/*": ["./packages/media-generation-core/src/*"],
+      "@goodclaw/media-core": ["./packages/media-core/src/index.ts"],
+      "@goodclaw/media-core/attachment-classify": [
+        "./packages/media-core/src/attachment-classify.ts"
+      ],
+      "@goodclaw/media-core/base64": ["./packages/media-core/src/base64.ts"],
+      "@goodclaw/media-core/constants": ["./packages/media-core/src/constants.ts"],
+      "@goodclaw/media-core/content-length": ["./packages/media-core/src/content-length.ts"],
+      "@goodclaw/media-core/file-name": ["./packages/media-core/src/file-name.ts"],
+      "@goodclaw/media-core/inbound-path-policy": [
+        "./packages/media-core/src/inbound-path-policy.ts"
+      ],
+      "@goodclaw/media-core/inline-image-data-url": [
+        "./packages/media-core/src/inline-image-data-url.ts"
+      ],
+      "@goodclaw/media-core/media-source-url": [
+        "./packages/media-core/src/media-source-url.ts"
+      ],
+      "@goodclaw/media-core/mime": ["./packages/media-core/src/mime.ts"],
+      "@goodclaw/media-core/read-byte-stream-with-limit": [
+        "./packages/media-core/src/read-byte-stream-with-limit.ts"
+      ],
+      "@goodclaw/media-core/*": ["./packages/media-core/src/*"],
+      "@goodclaw/media-understanding-common/*": [
+        "./packages/media-understanding-common/src/*"
+      ],
+      "@goodclaw/markdown-core": ["./packages/markdown-core/src/index.ts"],
+      "@goodclaw/markdown-core/code-spans": ["./packages/markdown-core/src/code-spans.ts"],
+      "@goodclaw/markdown-core/fences": ["./packages/markdown-core/src/fences.ts"],
+      "@goodclaw/markdown-core/frontmatter": ["./packages/markdown-core/src/frontmatter.ts"],
+      "@goodclaw/markdown-core/ir": ["./packages/markdown-core/src/ir.ts"],
+      "@goodclaw/markdown-core/render": ["./packages/markdown-core/src/render.ts"],
+      "@goodclaw/markdown-core/render-aware-chunking": [
+        "./packages/markdown-core/src/render-aware-chunking.ts"
+      ],
+      "@goodclaw/markdown-core/tables": ["./packages/markdown-core/src/tables.ts"],
+      "@goodclaw/markdown-core/types": ["./packages/markdown-core/src/types.ts"],
+      "@goodclaw/markdown-core/*": ["./packages/markdown-core/src/*"],
+      "@goodclaw/normalization-core": ["./packages/normalization-core/src/index.ts"],
+      "@goodclaw/normalization-core/agent-id": [
+        "./packages/normalization-core/src/agent-id.ts"
+      ],
+      "@goodclaw/normalization-core/boolean-coercion": [
+        "./packages/normalization-core/src/boolean-coercion.ts"
+      ],
+      "@goodclaw/normalization-core/cjk-chars": [
+        "./packages/normalization-core/src/cjk-chars.ts"
+      ],
+      "@goodclaw/normalization-core/error-coercion": [
+        "./packages/normalization-core/src/error-coercion.ts"
+      ],
+      "@goodclaw/normalization-core/expect": ["./packages/normalization-core/src/expect.ts"],
+      "@goodclaw/normalization-core/json-coercion": [
+        "./packages/normalization-core/src/json-coercion.ts"
+      ],
+      "@goodclaw/normalization-core/json-schema": [
+        "./packages/normalization-core/src/json-schema.ts"
+      ],
+      "@goodclaw/normalization-core/number-coercion": [
+        "./packages/normalization-core/src/number-coercion.ts"
+      ],
+      "@goodclaw/normalization-core/phone-presentation": [
+        "./packages/normalization-core/src/phone-presentation.ts"
+      ],
+      "@goodclaw/normalization-core/promise-like": [
+        "./packages/normalization-core/src/promise-like.ts"
+      ],
+      "@goodclaw/normalization-core/record-coerce": [
+        "./packages/normalization-core/src/record-coerce.ts"
+      ],
+      "@goodclaw/normalization-core/result": [
+        "./packages/normalization-core/src/result.ts"
+      ],
+      "@goodclaw/normalization-core/stable-node-path": [
+        "./packages/normalization-core/src/stable-node-path.ts"
+      ],
+      "@goodclaw/normalization-core/string-coerce": [
+        "./packages/normalization-core/src/string-coerce.ts"
+      ],
+      "@goodclaw/normalization-core/string-normalization": [
+        "./packages/normalization-core/src/string-normalization.ts"
+      ],
+      "@goodclaw/normalization-core/utf16-slice": [
+        "./packages/normalization-core/src/utf16-slice.ts"
+      ],
+      "@goodclaw/normalization-core/*": ["./packages/normalization-core/src/*"],
+      "@goodclaw/retry": ["./packages/retry/src/index.ts"],
+      "@goodclaw/session-url-contract": ["./packages/session-url-contract/src/index.ts"],
+      "@goodclaw/session-url-contract/*": ["./packages/session-url-contract/src/*"],
+      "@goodclaw/workboard-contract": ["./packages/workboard-contract/src/index.ts"],
+      "@goodclaw/acp-core": ["./packages/acp-core/src/index.ts"],
+      "@goodclaw/acp-core/meta": ["./packages/acp-core/src/meta.ts"],
+      "@goodclaw/acp-core/session": ["./packages/acp-core/src/session.ts"],
+      "@goodclaw/acp-core/session-interaction-mode": [
+        "./packages/acp-core/src/session-interaction-mode.ts"
+      ],
+      "@goodclaw/acp-core/session-lineage-meta": [
+        "./packages/acp-core/src/session-lineage-meta.ts"
+      ],
+      "@goodclaw/acp-core/types": ["./packages/acp-core/src/types.ts"],
+      "@goodclaw/acp-core/runtime/error-text": [
+        "./packages/acp-core/src/runtime/error-text.ts"
+      ],
+      "@goodclaw/acp-core/runtime/errors": ["./packages/acp-core/src/runtime/errors.ts"],
+      "@goodclaw/acp-core/runtime/session-identifiers": [
+        "./packages/acp-core/src/runtime/session-identifiers.ts"
+      ],
+      "@goodclaw/acp-core/runtime/session-identity": [
+        "./packages/acp-core/src/runtime/session-identity.ts"
+      ],
+      "@goodclaw/acp-core/runtime/types": ["./packages/acp-core/src/runtime/types.ts"],
+      "@goodclaw/acp-core/*": ["./packages/acp-core/src/*"],
+      "@goodclaw/terminal-core": ["./packages/terminal-core/src/index.ts"],
+      "@goodclaw/terminal-core/ansi": ["./packages/terminal-core/src/ansi.ts"],
+      "@goodclaw/terminal-core/decorative-emoji": [
+        "./packages/terminal-core/src/decorative-emoji.ts"
+      ],
+      "@goodclaw/terminal-core/health-style": [
+        "./packages/terminal-core/src/health-style.ts"
+      ],
+      "@goodclaw/terminal-core/links": ["./packages/terminal-core/src/links.ts"],
+      "@goodclaw/terminal-core/note": ["./packages/terminal-core/src/note.ts"],
+      "@goodclaw/terminal-core/osc-progress": ["./packages/terminal-core/src/osc-progress.ts"],
+      "@goodclaw/terminal-core/palette": ["./packages/terminal-core/src/palette.ts"],
+      "@goodclaw/terminal-core/progress-line": [
+        "./packages/terminal-core/src/progress-line.ts"
+      ],
+      "@goodclaw/terminal-core/prompt-select-styled": [
+        "./packages/terminal-core/src/prompt-select-styled.ts"
+      ],
+      "@goodclaw/terminal-core/prompt-select-styled-params": [
+        "./packages/terminal-core/src/prompt-select-styled-params.ts"
+      ],
+      "@goodclaw/terminal-core/prompt-style": [
+        "./packages/terminal-core/src/prompt-style.ts"
+      ],
+      "@goodclaw/terminal-core/restore": ["./packages/terminal-core/src/restore.ts"],
+      "@goodclaw/terminal-core/safe-text": ["./packages/terminal-core/src/safe-text.ts"],
+      "@goodclaw/terminal-core/stream-writer": [
+        "./packages/terminal-core/src/stream-writer.ts"
+      ],
+      "@goodclaw/terminal-core/table": ["./packages/terminal-core/src/table.ts"],
+      "@goodclaw/terminal-core/terminal-link": [
+        "./packages/terminal-core/src/terminal-link.ts"
+      ],
+      "@goodclaw/terminal-core/theme": ["./packages/terminal-core/src/theme.ts"],
+      "@goodclaw/terminal-core/*": ["./packages/terminal-core/src/*"],
+      "@goodclaw/net-policy": ["./packages/net-policy/src/index.ts"],
+      "@goodclaw/net-policy/ip": ["./packages/net-policy/src/ip.ts"],
+      "@goodclaw/net-policy/ipv4": ["./packages/net-policy/src/ipv4.ts"],
+      "@goodclaw/net-policy/redact-sensitive-url": [
+        "./packages/net-policy/src/redact-sensitive-url.ts"
+      ],
+      "@goodclaw/net-policy/url-protocol": ["./packages/net-policy/src/url-protocol.ts"],
+      "@goodclaw/net-policy/url-userinfo": ["./packages/net-policy/src/url-userinfo.ts"],
+      "@goodclaw/net-policy/*": ["./packages/net-policy/src/*"],
+      "@goodclaw/sdk": ["./packages/sdk/src/index.ts"],
+      "@goodclaw/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
+      "goodclaw/plugin-sdk/account-id": ["./src/plugin-sdk/account-id.ts"],
+      "@goodclaw/*": ["./extensions/*"]
+    }
+  },
+  "include": ["src/**/*", "ui/**/*", "extensions/**/*", "packages/**/*"],
+  "exclude": ["node_modules", "dist", "**/dist/**"]
+}

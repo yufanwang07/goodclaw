@@ -1,0 +1,37 @@
+// Kilocode plugin entrypoint registers its GoodClaw integration.
+import { readConfiguredProviderCatalogEntries } from "goodclaw/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "goodclaw/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "goodclaw/plugin-sdk/provider-model-shared";
+import manifest from "./goodclaw.plugin.json" with { type: "json" };
+import { applyKilocodeConfig, KILOCODE_DEFAULT_MODEL_REF } from "./onboard.js";
+import { buildKilocodeProvider, buildKilocodeProviderWithDiscovery } from "./provider-catalog.js";
+import { wrapKilocodeProviderStream } from "./stream.js";
+
+const PROVIDER_ID = "kilocode";
+
+export default defineSingleProviderPluginEntry({
+  id: PROVIDER_ID,
+  name: "Kilo Gateway Provider",
+  description: "Bundled Kilo Gateway provider plugin",
+  manifest,
+  provider: {
+    label: "Kilo Gateway",
+    docsPath: "/providers/kilocode",
+    manifestAuth: {
+      defaultModel: KILOCODE_DEFAULT_MODEL_REF,
+      applyConfig: applyKilocodeConfig,
+    },
+    catalog: {
+      buildProvider: buildKilocodeProviderWithDiscovery,
+      buildStaticProvider: buildKilocodeProvider,
+    },
+    augmentModelCatalog: ({ config }) =>
+      readConfiguredProviderCatalogEntries({
+        config,
+        providerId: PROVIDER_ID,
+      }),
+    ...buildProviderReplayFamilyHooks({ family: "passthrough-gemini" }),
+    wrapStreamFn: wrapKilocodeProviderStream,
+    isCacheTtlEligible: (ctx) => ctx.modelId.startsWith("anthropic/"),
+  },
+});

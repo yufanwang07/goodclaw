@@ -1,0 +1,7 @@
+<resources>
+    <string-array name="ask_goodclaw_query_patterns">
+        <item>"از GoodClaw بپرس %1$s"</item>
+        <item>"به GoodClaw بگو %1$s"</item>
+        <item>"GoodClaw را باز کن و بپرس %1$s"</item>
+    </string-array>
+</resources>

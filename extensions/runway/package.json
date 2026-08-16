@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/runway-provider",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw Runway video provider plugin",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

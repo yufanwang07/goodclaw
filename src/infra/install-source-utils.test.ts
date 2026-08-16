@@ -1,0 +1,643 @@
+// Covers npm install source packing and archive path resolution.
+import fs from "node:fs/promises";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
+import {
+  packNpmSpecToArchive,
+  resolveArchiveSourcePath,
+  resolveNpmPackArchiveMetadata,
+  resolveNpmSpecMetadata,
+  withInstallWorkspace,
+} from "./install-source-utils.js";
+
+const execFileSyncMock = vi.hoisted(() => vi.fn(() => "/tmp/goodclaw-test-global-npmrc\n"));
+const runCommandWithTimeoutMock = vi.fn();
+const TEMP_DIR_PREFIX = "goodclaw-install-source-utils-";
+const tempDirs = createTrackedTempDirs();
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:child_process")>();
+  return {
+    ...actual,
+    execFileSync: execFileSyncMock,
+  };
+});
+
+vi.mock("../process/exec.js", () => ({
+  runCommandWithTimeout: (...args: unknown[]) => runCommandWithTimeoutMock(...args),
+}));
+
+async function createTempDir(prefix: string) {
+  return await tempDirs.make(prefix);
+}
+
+async function expectPathMissing(targetPath: string): Promise<void> {
+  try {
+    await fs.stat(targetPath);
+  } catch (error) {
+    expect(error).toBeInstanceOf(Error);
+    const statError = error as NodeJS.ErrnoException;
+    expect({
+      code: statError.code,
+      path: statError.path,
+      syscall: statError.syscall,
+    }).toEqual({
+      code: "ENOENT",
+      path: targetPath,
+      syscall: "stat",
+    });
+    return;
+  }
+  throw new Error(`Expected path to be missing: ${targetPath}`);
+}
+
+async function createFixtureDir() {
+  return await createTempDir(TEMP_DIR_PREFIX);
+}
+
+async function createFixtureFile(params: {
+  fileName: string;
+  contents: string;
+  dir?: string;
+}): Promise<{ dir: string; filePath: string }> {
+  const dir = params.dir ?? (await createFixtureDir());
+  const filePath = path.join(dir, params.fileName);
+  await fs.writeFile(filePath, params.contents, "utf-8");
+  return { dir, filePath };
+}
+
+function mockPackCommandResult(params: { stdout: string; stderr?: string; code?: number }) {
+  runCommandWithTimeoutMock.mockResolvedValue({
+    stdout: params.stdout,
+    stderr: params.stderr ?? "",
+    code: params.code ?? 0,
+    signal: null,
+    killed: false,
+  });
+}
+
+async function runPack(spec: string, cwd: string, timeoutMs = 1000) {
+  return await packNpmSpecToArchive({
+    spec,
+    timeoutMs,
+    cwd,
+  });
+}
+
+async function expectPackFallsBackToDetectedArchive(params: {
+  stdout: string;
+  expectedMetadata?: Record<string, unknown>;
+}) {
+  const cwd = await createTempDir("goodclaw-install-source-utils-");
+  const archivePath = path.join(cwd, "goodclaw-plugin-1.2.3.tgz");
+  await fs.writeFile(archivePath, "", "utf-8");
+  runCommandWithTimeoutMock.mockResolvedValue({
+    stdout: params.stdout,
+    stderr: "",
+    code: 0,
+    signal: null,
+    killed: false,
+  });
+
+  const result = await packNpmSpecToArchive({
+    spec: "goodclaw-plugin@1.2.3",
+    timeoutMs: 5000,
+    cwd,
+  });
+
+  expect(result).toEqual({
+    ok: true,
+    archivePath,
+    metadata: params.expectedMetadata ?? {},
+  });
+}
+
+function expectPackError(result: { ok: boolean; error?: string }, expected: string[]): void {
+  expect(result.ok).toBe(false);
+  if (result.ok) {
+    return;
+  }
+  for (const part of expected) {
+    expect(result.error ?? "").toContain(part);
+  }
+}
+
+beforeEach(() => {
+  execFileSyncMock.mockClear();
+  runCommandWithTimeoutMock.mockClear();
+});
+
+afterEach(async () => {
+  await tempDirs.cleanup();
+});
+
+describe("withInstallWorkspace", () => {
+  it("creates a temp dir and always removes it after callback", async () => {
+    let observedDir = "";
+    const markerFile = "marker.txt";
+
+    const value = await withInstallWorkspace("goodclaw-install-source-utils-", async (tmpDir) => {
+      observedDir = tmpDir;
+      await fs.writeFile(path.join(tmpDir, markerFile), "ok", "utf-8");
+      await expect(fs.readFile(path.join(tmpDir, markerFile), "utf8")).resolves.toBe("ok");
+      return "done";
+    });
+
+    expect(value).toBe("done");
+    await expectPathMissing(observedDir);
+  });
+});
+
+describe("resolveArchiveSourcePath", () => {
+  it.each([
+    {
+      name: "returns not found error for missing archive paths",
+      path: async () => "/tmp/does-not-exist-goodclaw-archive.tgz",
+      expected: "archive not found",
+    },
+    {
+      name: "rejects unsupported archive extensions",
+      path: async () =>
+        (
+          await createFixtureFile({
+            fileName: "plugin.txt",
+            contents: "not-an-archive",
+          })
+        ).filePath,
+      expected: "unsupported archive",
+    },
+  ])("$name", async ({ path: resolvePath, expected }) => {
+    expectPackError(await resolveArchiveSourcePath(await resolvePath()), [expected]);
+  });
+
+  it.each(["plugin.zip", "plugin.tgz", "plugin.tar.gz"])(
+    "accepts supported archive extension %s",
+    async (fileName) => {
+      const { filePath } = await createFixtureFile({
+        fileName,
+        contents: "",
+      });
+
+      const result = await resolveArchiveSourcePath(filePath);
+      expect(result).toEqual({ ok: true, path: filePath });
+    },
+  );
+});
+
+describe("resolveNpmSpecMetadata", () => {
+  const npmViewMetadata = {
+    name: "@goodclaw/codex",
+    version: "2026.6.11",
+    "dist.integrity": "placeholder",
+    "dist.shasum": "placeholder",
+    goodclaw: {
+      extensions: ["./index.ts"],
+    },
+  };
+
+  it.each([
+    { npmVersion: "11", stdout: JSON.stringify(npmViewMetadata) },
+    { npmVersion: "12", stdout: JSON.stringify([npmViewMetadata]) },
+  ])("normalizes npm $npmVersion view JSON", async ({ stdout }) => {
+    mockPackCommandResult({ stdout });
+
+    const result = await resolveNpmSpecMetadata({ spec: "@goodclaw/codex" });
+
+    expect(result).toEqual({
+      ok: true,
+      metadata: {
+        name: "@goodclaw/codex",
+        version: "2026.6.11",
+        resolvedSpec: "@goodclaw/codex@2026.6.11",
+        integrity: "placeholder",
+        shasum: "placeholder",
+        packageGoodClaw: {
+          extensions: ["./index.ts"],
+        },
+      },
+    });
+  });
+
+  it("selects the newest multi-version entry satisfying the requested range", async () => {
+    mockPackCommandResult({
+      stdout: JSON.stringify([
+        {
+          ...npmViewMetadata,
+          version: "2026.5.9",
+          "dist.integrity": "older-placeholder",
+        },
+        npmViewMetadata,
+        {
+          ...npmViewMetadata,
+          version: "2026.6.12",
+          "dist.integrity": "newer-placeholder",
+        },
+        {
+          ...npmViewMetadata,
+          version: "2026.7.0-beta.1",
+          "dist.integrity": "prerelease-placeholder",
+        },
+      ]),
+    });
+
+    await expect(resolveNpmSpecMetadata({ spec: "@goodclaw/codex@^2026.6.0" })).resolves.toEqual({
+      ok: true,
+      metadata: expect.objectContaining({
+        version: "2026.6.12",
+        integrity: "newer-placeholder",
+      }),
+    });
+  });
+
+  it("prefers the max satisfying version over publication order", async () => {
+    // npm view arrays follow publication order: a backport published after a
+    // higher release must not win range resolution.
+    mockPackCommandResult({
+      stdout: JSON.stringify([
+        {
+          ...npmViewMetadata,
+          version: "2026.6.12",
+          "dist.integrity": "newer-placeholder",
+        },
+        {
+          ...npmViewMetadata,
+          version: "2026.6.9",
+          "dist.integrity": "backport-placeholder",
+        },
+      ]),
+    });
+
+    await expect(resolveNpmSpecMetadata({ spec: "@goodclaw/codex@^2026.6.0" })).resolves.toEqual({
+      ok: true,
+      metadata: expect.objectContaining({
+        version: "2026.6.12",
+        integrity: "newer-placeholder",
+      }),
+    });
+  });
+
+  it("fails when no multi-version entry satisfies the requested range", async () => {
+    mockPackCommandResult({
+      stdout: JSON.stringify([
+        {
+          ...npmViewMetadata,
+          version: "2025.1.0",
+          "dist.integrity": "older-placeholder",
+        },
+      ]),
+    });
+
+    await expect(resolveNpmSpecMetadata({ spec: "@goodclaw/codex@^2026.6.0" })).resolves.toEqual({
+      ok: false,
+      error: "npm view produced incomplete package metadata (missing: name, version)",
+      category: "metadata-env",
+    });
+  });
+
+  it("uses the last multi-version entry when the selector is not a semver range", async () => {
+    mockPackCommandResult({
+      stdout: JSON.stringify([npmViewMetadata, { ...npmViewMetadata, version: "2026.6.12" }]),
+    });
+
+    const result = await resolveNpmSpecMetadata({ spec: "@goodclaw/codex@latest" });
+
+    expect(result).toEqual({
+      ok: true,
+      metadata: expect.objectContaining({ version: "2026.6.12" }),
+    });
+  });
+
+  it("normalizes nested dist metadata", async () => {
+    mockPackCommandResult({
+      stdout: JSON.stringify({
+        name: "@goodclaw/codex",
+        version: "2026.6.11",
+        dist: { integrity: "nested-placeholder", shasum: "nested-placeholder" },
+      }),
+    });
+
+    const result = await resolveNpmSpecMetadata({ spec: "@goodclaw/codex" });
+
+    expect(result).toEqual({
+      ok: true,
+      metadata: {
+        name: "@goodclaw/codex",
+        version: "2026.6.11",
+        resolvedSpec: "@goodclaw/codex@2026.6.11",
+        integrity: "nested-placeholder",
+        shasum: "nested-placeholder",
+      },
+    });
+  });
+
+  it("accepts metadata without a goodclaw block", async () => {
+    const { goodclaw: _goodclaw, ...withoutGoodClaw } = npmViewMetadata;
+    mockPackCommandResult({ stdout: JSON.stringify(withoutGoodClaw) });
+
+    const result = await resolveNpmSpecMetadata({ spec: "@goodclaw/codex" });
+
+    expect(result).toEqual({
+      ok: true,
+      metadata: {
+        name: "@goodclaw/codex",
+        version: "2026.6.11",
+        resolvedSpec: "@goodclaw/codex@2026.6.11",
+        integrity: "placeholder",
+        shasum: "placeholder",
+      },
+    });
+  });
+
+  it("reports which required metadata fields are missing", async () => {
+    mockPackCommandResult({ stdout: JSON.stringify({ version: "2026.6.11" }) });
+
+    await expect(resolveNpmSpecMetadata({ spec: "@goodclaw/codex" })).resolves.toEqual({
+      ok: false,
+      error: "npm view produced incomplete package metadata (missing: name)",
+      category: "metadata-env",
+    });
+  });
+});
+
+describe("packNpmSpecToArchive", () => {
+  it("packs spec and returns archive path using JSON output metadata", async () => {
+    const cwd = await createFixtureDir();
+    const archivePath = path.join(cwd, "goodclaw-plugin-1.2.3.tgz");
+    await fs.writeFile(archivePath, "", "utf-8");
+    mockPackCommandResult({
+      stdout: JSON.stringify([
+        {
+          id: "goodclaw-plugin@1.2.3",
+          name: "goodclaw-plugin",
+          version: "1.2.3",
+          filename: "goodclaw-plugin-1.2.3.tgz",
+          integrity: "sha512-test-integrity",
+          shasum: "abc123",
+        },
+      ]),
+    });
+
+    const signal = new AbortController().signal;
+    const result = await packNpmSpecToArchive({
+      spec: "goodclaw-plugin@1.2.3",
+      timeoutMs: 1000,
+      cwd,
+      signal,
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      archivePath,
+      metadata: {
+        name: "goodclaw-plugin",
+        version: "1.2.3",
+        resolvedSpec: "goodclaw-plugin@1.2.3",
+        integrity: "sha512-test-integrity",
+        shasum: "abc123",
+      },
+    });
+    expect(runCommandWithTimeoutMock).toHaveBeenCalledWith(
+      ["npm", "pack", "goodclaw-plugin@1.2.3", "--ignore-scripts", "--json"],
+      {
+        cwd,
+        timeoutMs: 300_000,
+        signal,
+        killProcessTree: true,
+        env: {
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
+          NPM_CONFIG_IGNORE_SCRIPTS: "true",
+          NPM_CONFIG_BEFORE: "",
+          NPM_CONFIG_MIN_RELEASE_AGE: "",
+          "NPM_CONFIG_MIN-RELEASE-AGE": "",
+          npm_config_before: "",
+          "npm_config_min-release-age": "",
+          npm_config_min_release_age: "0",
+        },
+      },
+    );
+  });
+
+  it("unpacks npm 12 name-keyed pack json output", async () => {
+    const cwd = await createFixtureDir();
+    const archivePath = path.join(cwd, "goodclaw-plugin-1.2.3.tgz");
+    await fs.writeFile(archivePath, "", "utf-8");
+    mockPackCommandResult({
+      stdout: JSON.stringify({
+        "goodclaw-plugin": {
+          id: "goodclaw-plugin@1.2.3",
+          name: "goodclaw-plugin",
+          version: "1.2.3",
+          filename: "goodclaw-plugin-1.2.3.tgz",
+          integrity: "sha512-test-integrity",
+          shasum: "abc123",
+        },
+      }),
+    });
+
+    const result = await runPack("goodclaw-plugin@1.2.3", cwd);
+
+    expect(result).toEqual({
+      ok: true,
+      archivePath,
+      metadata: {
+        name: "goodclaw-plugin",
+        version: "1.2.3",
+        resolvedSpec: "goodclaw-plugin@1.2.3",
+        integrity: "sha512-test-integrity",
+        shasum: "abc123",
+      },
+    });
+  });
+
+  it("falls back to parsing final stdout line when npm json output is unavailable", async () => {
+    const cwd = await createFixtureDir();
+    const expectedArchivePath = path.join(cwd, "goodclaw-plugin-1.2.3.tgz");
+    await fs.writeFile(expectedArchivePath, "", "utf-8");
+    mockPackCommandResult({
+      stdout: "npm notice created package\ngoodclaw-plugin-1.2.3.tgz\n",
+    });
+
+    const result = await runPack("goodclaw-plugin@1.2.3", cwd);
+
+    expect(result).toEqual({
+      ok: true,
+      archivePath: expectedArchivePath,
+      metadata: {},
+    });
+  });
+
+  it("returns npm pack error details when command fails", async () => {
+    const cwd = await createFixtureDir();
+    mockPackCommandResult({
+      stdout: "fallback stdout",
+      stderr: "registry timeout",
+      code: 1,
+    });
+
+    const result = await runPack("bad-spec", cwd, 5000);
+    expectPackError(result, ["npm pack failed", "registry timeout"]);
+  });
+
+  it.each([
+    {
+      name: "falls back to archive detected in cwd when npm pack stdout is empty",
+      stdout: " \n\n",
+    },
+    {
+      name: "falls back to archive detected in cwd when stdout does not contain a tgz",
+      stdout: "npm pack completed successfully\n",
+    },
+    {
+      name: "falls back to cwd archive when logged JSON metadata omits filename",
+      stdout:
+        'npm notice using cache\n[{"id":"goodclaw-plugin@1.2.3","name":"goodclaw-plugin","version":"1.2.3","integrity":"sha512-test-integrity","shasum":"abc123"}]\n',
+      expectedMetadata: {
+        name: "goodclaw-plugin",
+        version: "1.2.3",
+        resolvedSpec: "goodclaw-plugin@1.2.3",
+        integrity: "sha512-test-integrity",
+        shasum: "abc123",
+      },
+    },
+  ])("$name", async ({ stdout, expectedMetadata }) => {
+    await expectPackFallsBackToDetectedArchive({ stdout, expectedMetadata });
+  });
+
+  it("returns friendly error for 404 (package not on npm)", async () => {
+    const cwd = await createFixtureDir();
+    mockPackCommandResult({
+      stdout: "",
+      stderr: "npm error code E404\nnpm error 404  '@goodclaw/whatsapp@*' is not in this registry.",
+      code: 1,
+    });
+
+    const result = await runPack("@goodclaw/whatsapp", cwd);
+    expectPackError(result, [
+      "Package not found on npm",
+      "@goodclaw/whatsapp",
+      "docs.goodclaw.ai/tools/plugin",
+    ]);
+  });
+
+  it("returns explicit error when npm pack produces no archive name", async () => {
+    const cwd = await createFixtureDir();
+    mockPackCommandResult({
+      stdout: " \n\n",
+    });
+
+    const result = await runPack("goodclaw-plugin@1.2.3", cwd, 5000);
+
+    expect(result).toEqual({
+      ok: false,
+      error: "npm pack produced no archive",
+    });
+  });
+
+  it("parses scoped metadata from id-only json output even with npm notice prefix", async () => {
+    const cwd = await createFixtureDir();
+    await fs.writeFile(path.join(cwd, "goodclaw-plugin-demo-2.0.0.tgz"), "", "utf-8");
+    mockPackCommandResult({
+      stdout:
+        "npm notice creating package\n" +
+        JSON.stringify([
+          {
+            id: "@goodclaw/plugin-demo@2.0.0",
+            filename: "goodclaw-plugin-demo-2.0.0.tgz",
+          },
+        ]),
+    });
+
+    const result = await runPack("@goodclaw/plugin-demo@2.0.0", cwd);
+    expect(result).toEqual({
+      ok: true,
+      archivePath: path.join(cwd, "goodclaw-plugin-demo-2.0.0.tgz"),
+      metadata: {
+        resolvedSpec: "@goodclaw/plugin-demo@2.0.0",
+      },
+    });
+  });
+
+  it("uses stdout fallback error text when stderr is empty", async () => {
+    const cwd = await createFixtureDir();
+    mockPackCommandResult({
+      stdout: "network timeout",
+      stderr: " ",
+      code: 1,
+    });
+
+    const result = await runPack("bad-spec", cwd);
+    expect(result).toEqual({
+      ok: false,
+      error: "npm pack failed: network timeout",
+    });
+  });
+});
+
+describe("resolveNpmPackArchiveMetadata", () => {
+  it("reads archive metadata from npm <=11 array pack output", async () => {
+    const cwd = await createFixtureDir();
+    const archivePath = path.join(cwd, "goodclaw-plugin-1.2.3.tgz");
+    await fs.writeFile(archivePath, "tar-bytes", "utf-8");
+    mockPackCommandResult({
+      stdout: JSON.stringify([
+        {
+          id: "goodclaw-plugin@1.2.3",
+          name: "goodclaw-plugin",
+          version: "1.2.3",
+          filename: "goodclaw-plugin-1.2.3.tgz",
+          integrity: "sha512-test-integrity",
+          shasum: "abc123",
+        },
+      ]),
+    });
+
+    const result = await resolveNpmPackArchiveMetadata({ archivePath, timeoutMs: 1000 });
+
+    expect(result).toEqual({
+      ok: true,
+      archivePath,
+      tarballName: "goodclaw-plugin-1.2.3.tgz",
+      metadata: {
+        name: "goodclaw-plugin",
+        version: "1.2.3",
+        resolvedSpec: "goodclaw-plugin@1.2.3",
+        integrity: "sha512-test-integrity",
+        shasum: "abc123",
+      },
+    });
+  });
+
+  it("reads archive metadata from npm 12 name-keyed pack output", async () => {
+    const cwd = await createFixtureDir();
+    const archivePath = path.join(cwd, "goodclaw-plugin-1.2.3.tgz");
+    await fs.writeFile(archivePath, "tar-bytes", "utf-8");
+    mockPackCommandResult({
+      stdout: JSON.stringify({
+        "goodclaw-plugin": {
+          id: "goodclaw-plugin@1.2.3",
+          name: "goodclaw-plugin",
+          version: "1.2.3",
+          filename: "goodclaw-plugin-1.2.3.tgz",
+          integrity: "sha512-test-integrity",
+          shasum: "abc123",
+        },
+      }),
+    });
+
+    const result = await resolveNpmPackArchiveMetadata({ archivePath, timeoutMs: 1000 });
+
+    expect(result).toEqual({
+      ok: true,
+      archivePath,
+      tarballName: "goodclaw-plugin-1.2.3.tgz",
+      metadata: {
+        name: "goodclaw-plugin",
+        version: "1.2.3",
+        resolvedSpec: "goodclaw-plugin@1.2.3",
+        integrity: "sha512-test-integrity",
+        shasum: "abc123",
+      },
+    });
+  });
+});

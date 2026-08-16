@@ -1,0 +1,12 @@
+{
+  "name": "@goodclaw/lmstudio-provider",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw LM Studio provider plugin",
+  "type": "module",
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

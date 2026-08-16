@@ -1,0 +1,27 @@
+{
+  "name": "@goodclaw/policy",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw policy doctor checks for workspace conformance",
+  "type": "module",
+  "dependencies": {
+    "json5": "2.2.3"
+  },
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*",
+    "goodclaw": "workspace:*"
+  },
+  "peerDependencies": {
+    "goodclaw": ">=2026.8.1"
+  },
+  "peerDependenciesMeta": {
+    "goodclaw": {
+      "optional": true
+    }
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

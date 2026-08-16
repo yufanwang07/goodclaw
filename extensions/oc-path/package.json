@@ -1,0 +1,29 @@
+{
+  "name": "@goodclaw/oc-path",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw oc:// workspace path plugin",
+  "type": "module",
+  "dependencies": {
+    "jsonc-parser": "3.3.1",
+    "markdown-it": "14.3.0",
+    "yaml": "2.9.0"
+  },
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*",
+    "goodclaw": "workspace:*"
+  },
+  "peerDependencies": {
+    "goodclaw": ">=2026.8.1"
+  },
+  "peerDependenciesMeta": {
+    "goodclaw": {
+      "optional": true
+    }
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

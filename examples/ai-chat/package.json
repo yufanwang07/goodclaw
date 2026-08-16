@@ -1,0 +1,13 @@
+{
+  "name": "@goodclaw/example-ai-chat",
+  "version": "0.0.0-private",
+  "private": true,
+  "description": "Minimal external-consumer example for @goodclaw/ai",
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "@goodclaw/ai": "workspace:*"
+  }
+}

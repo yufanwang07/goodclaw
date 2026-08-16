@@ -1,0 +1,17 @@
+{
+  "name": "@goodclaw/linux-canvas",
+  "version": "2026.8.1",
+  "description": "GoodClaw Linux desktop canvas bridge",
+  "type": "module",
+  "dependencies": {
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

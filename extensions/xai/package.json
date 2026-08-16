@@ -1,0 +1,19 @@
+{
+  "name": "@goodclaw/xai-plugin",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw xAI plugin",
+  "type": "module",
+  "dependencies": {
+    "typebox": "1.3.6",
+    "ws": "8.21.1"
+  },
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

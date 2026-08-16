@@ -1,0 +1,15 @@
+{
+  "name": "@goodclaw/elevenlabs-speech",
+  "version": "2026.8.1",
+  "private": true,
+  "description": "GoodClaw ElevenLabs speech plugin",
+  "type": "module",
+  "devDependencies": {
+    "@goodclaw/plugin-sdk": "workspace:*"
+  },
+  "goodclaw": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

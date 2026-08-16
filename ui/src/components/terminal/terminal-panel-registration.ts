@@ -1,0 +1,6 @@
+import { GoodClawTerminalPanel } from "./terminal-panel.ts";
+
+// Guarded define so shared registries can retain this module across reloads.
+if (!customElements.get("goodclaw-terminal-panel")) {
+  customElements.define("goodclaw-terminal-panel", GoodClawTerminalPanel);
+}

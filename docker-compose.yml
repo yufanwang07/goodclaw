@@ -1,0 +1,131 @@
+services:
+  goodclaw-gateway:
+    image: ${GOODCLAW_IMAGE:-goodclaw:local}
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOME: /home/node
+      GOODCLAW_HOME: /home/node
+      TERM: xterm-256color
+      # Pin container-side state, workspace, and config paths so host values written to
+      # `.env` (used by Compose for the bind-mount source below) cannot leak
+      # into runtime code that resolves these env vars inside the container.
+      # Without this override, a macOS host path like /Users/<you>/.goodclaw/...
+      # imported from .env caused first-reply `mkdir '/Users'` EACCES failures
+      # in Linux Docker (#77436).
+      GOODCLAW_STATE_DIR: /home/node/.goodclaw
+      GOODCLAW_CONFIG_PATH: /home/node/.goodclaw/goodclaw.json
+      GOODCLAW_CONFIG_DIR: /home/node/.goodclaw
+      GOODCLAW_WORKSPACE_DIR: /home/node/.goodclaw/workspace
+      GOODCLAW_GATEWAY_TOKEN: ${GOODCLAW_GATEWAY_TOKEN:-}
+      GOODCLAW_ALLOW_INSECURE_PRIVATE_WS: ${GOODCLAW_ALLOW_INSECURE_PRIVATE_WS:-}
+      # Empty means auto: Bonjour disables itself in detected containers.
+      # Set 0 only on host/macvlan/mDNS-capable networks; set 1 to force off.
+      GOODCLAW_DISABLE_BONJOUR: ${GOODCLAW_DISABLE_BONJOUR:-}
+      # OpenTelemetry export is outbound OTLP/HTTP from the Gateway. Prometheus
+      # uses the existing authenticated Gateway route; it does not need a port.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: ${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: ${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-http/protobuf}
+      OTEL_EXPORTER_OTLP_TRACES_PROTOCOL: ${OTEL_EXPORTER_OTLP_TRACES_PROTOCOL:-}
+      OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: ${OTEL_EXPORTER_OTLP_METRICS_PROTOCOL:-}
+      OTEL_EXPORTER_OTLP_LOGS_PROTOCOL: ${OTEL_EXPORTER_OTLP_LOGS_PROTOCOL:-}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
+      OTEL_SEMCONV_STABILITY_OPT_IN: ${OTEL_SEMCONV_STABILITY_OPT_IN:-}
+      GOODCLAW_OTEL_PRELOADED: ${GOODCLAW_OTEL_PRELOADED:-}
+      CLAUDE_AI_SESSION_KEY: ${CLAUDE_AI_SESSION_KEY:-}
+      CLAUDE_WEB_SESSION_KEY: ${CLAUDE_WEB_SESSION_KEY:-}
+      CLAUDE_WEB_COOKIE: ${CLAUDE_WEB_COOKIE:-}
+      TZ: ${GOODCLAW_TZ:-UTC}
+    volumes:
+      - "${GOODCLAW_CONFIG_DIR:-${HOME:-/tmp}/.goodclaw}:/home/node/.goodclaw"
+      - "${GOODCLAW_WORKSPACE_DIR:-${HOME:-/tmp}/.goodclaw/workspace}:/home/node/.goodclaw/workspace"
+      - "${GOODCLAW_AUTH_PROFILE_SECRET_DIR:-${HOME:-/tmp}/.goodclaw-auth-profile-secrets}:/home/node/.config/goodclaw"
+      ## Uncomment the lines below to enable sandbox isolation
+      ## (agents.defaults.sandbox). Requires Docker CLI in the image
+      ## (build with --build-arg GOODCLAW_INSTALL_DOCKER_CLI=1) or use
+      ## scripts/docker/setup.sh with GOODCLAW_SANDBOX=1 for automated setup.
+      ## Set DOCKER_GID to the host's docker group GID (run: stat -c '%g' /var/run/docker.sock).
+      # - /var/run/docker.sock:/var/run/docker.sock
+    # group_add:
+    #   - "${DOCKER_GID:-999}"
+    # Let bundled local-model providers reach host-side LM Studio/Ollama via
+    # http://host.docker.internal:<port>. Docker Desktop usually provides this
+    # alias; the host-gateway mapping makes it work on Linux Docker Engine too.
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${GOODCLAW_GATEWAY_PORT:-18789}:18789"
+      - "${GOODCLAW_BRIDGE_PORT:-18790}:18790"
+      - "${GOODCLAW_MSTEAMS_PORT:-3978}:3978"
+    init: true
+    restart: unless-stopped
+    command:
+      [
+        "node",
+        "dist/index.js",
+        "gateway",
+        "--bind",
+        "${GOODCLAW_GATEWAY_BIND:-lan}",
+        "--port",
+        "18789",
+      ]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "dist/docker-healthcheck.js",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  goodclaw-cli:
+    image: ${GOODCLAW_IMAGE:-goodclaw:local}
+    network_mode: "service:goodclaw-gateway"
+    env_file:
+      - path: .env
+        required: false
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /home/node
+      GOODCLAW_HOME: /home/node
+      TERM: xterm-256color
+      # Pin container-side state, workspace, and config paths so host values written to
+      # `.env` cannot leak into runtime code via the env_file import (#77436).
+      GOODCLAW_STATE_DIR: /home/node/.goodclaw
+      GOODCLAW_CONFIG_PATH: /home/node/.goodclaw/goodclaw.json
+      GOODCLAW_CONFIG_DIR: /home/node/.goodclaw
+      GOODCLAW_WORKSPACE_DIR: /home/node/.goodclaw/workspace
+      GOODCLAW_GATEWAY_TOKEN: ${GOODCLAW_GATEWAY_TOKEN:-}
+      GOODCLAW_ALLOW_INSECURE_PRIVATE_WS: ${GOODCLAW_ALLOW_INSECURE_PRIVATE_WS:-}
+      BROWSER: echo
+      CLAUDE_AI_SESSION_KEY: ${CLAUDE_AI_SESSION_KEY:-}
+      CLAUDE_WEB_SESSION_KEY: ${CLAUDE_WEB_SESSION_KEY:-}
+      CLAUDE_WEB_COOKIE: ${CLAUDE_WEB_COOKIE:-}
+      TZ: ${GOODCLAW_TZ:-UTC}
+    volumes:
+      - "${GOODCLAW_CONFIG_DIR:-${HOME:-/tmp}/.goodclaw}:/home/node/.goodclaw"
+      - "${GOODCLAW_WORKSPACE_DIR:-${HOME:-/tmp}/.goodclaw/workspace}:/home/node/.goodclaw/workspace"
+      - "${GOODCLAW_AUTH_PROFILE_SECRET_DIR:-${HOME:-/tmp}/.goodclaw-auth-profile-secrets}:/home/node/.config/goodclaw"
+    stdin_open: true
+    tty: true
+    init: true
+    entrypoint: ["node", "dist/index.js"]
+    depends_on:
+      - goodclaw-gateway

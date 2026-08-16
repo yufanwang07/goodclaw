@@ -1,0 +1,2 @@
+// Core facade uses the public package so all runtimes share constructor identity.
+export * from "@goodclaw/ai/event-stream";

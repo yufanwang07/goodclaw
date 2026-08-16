@@ -1,0 +1,42 @@
+// Volcengine plugin entrypoint registers its GoodClaw integration.
+import { buildOpenAICompatibleProviderFamilyCatalog } from "goodclaw/plugin-sdk/provider-catalog-live-runtime";
+import { readManifestProviderDefaultModelRef } from "goodclaw/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "goodclaw/plugin-sdk/provider-entry";
+import { ensureModelAllowlistEntry } from "goodclaw/plugin-sdk/provider-onboard";
+import { applyVolcengineToolSchemaCompat } from "./api.js";
+import manifest from "./goodclaw.plugin.json" with { type: "json" };
+import { VOLCENGINE_PROVIDER_CATALOG } from "./models.js";
+import { buildVolcengineSpeechProvider } from "./speech-provider.js";
+
+const PROVIDER_ID = "volcengine";
+const VOLCENGINE_DEFAULT_MODEL_REF = readManifestProviderDefaultModelRef(
+  manifest,
+  "volcengine-plan",
+)!;
+
+export default defineSingleProviderPluginEntry({
+  id: PROVIDER_ID,
+  name: "Volcengine Provider",
+  description: "Bundled Volcengine provider plugin",
+  manifest,
+  provider: {
+    label: "Volcengine",
+    docsPath: "/concepts/model-providers#volcano-engine-doubao",
+    hookAliases: ["volcengine-plan"],
+    manifestAuth: {
+      defaultModel: VOLCENGINE_DEFAULT_MODEL_REF,
+      applyConfig: (cfg) =>
+        ensureModelAllowlistEntry({ cfg, modelRef: VOLCENGINE_DEFAULT_MODEL_REF }),
+    },
+    ...buildOpenAICompatibleProviderFamilyCatalog({
+      credentialProviderId: PROVIDER_ID,
+      entries: VOLCENGINE_PROVIDER_CATALOG.entries,
+      staticCatalog: VOLCENGINE_PROVIDER_CATALOG.staticCatalog,
+      augmentModelCatalog: VOLCENGINE_PROVIDER_CATALOG.augmentModelCatalog,
+    }),
+    normalizeResolvedModel: ({ model }) => applyVolcengineToolSchemaCompat(model),
+  },
+  register(api) {
+    api.registerSpeechProvider(buildVolcengineSpeechProvider());
+  },
+});
