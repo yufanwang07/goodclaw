@@ -26,9 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Version comes from package.json "packageManager"; setting it here too
+      # is an error the action rejects outright.
       - uses: pnpm/action-setup@v4
-        with:
-          version: 11.15.1
 
       - uses: actions/setup-node@v5
         with:
